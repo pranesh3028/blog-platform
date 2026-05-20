@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inkwell — Blog Platform</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Georgia',serif;background:#FAFAF8;min-height:100vh;color:#1A1714}
+  nav{background:#fff;border-bottom:1px solid #E8E5DF;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:10}
+  .logo{font-size:20px;font-weight:700;letter-spacing:-0.5px;cursor:pointer;color:#1A1714}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .btn{padding:6px 14px;border-radius:6px;border:1px solid #D0CCC4;background:#fff;font-size:13px;cursor:pointer;color:#3D3A35;font-family:inherit}
+  .btn-primary{padding:6px 14px;border-radius:6px;border:none;background:#1A1714;font-size:13px;cursor:pointer;color:#fff;font-family:inherit}
+  .btn-danger{padding:5px 12px;border-radius:6px;border:1px solid #FECACA;background:#FEF2F2;font-size:12px;cursor:pointer;color:#DC2626;font-family:inherit}
+  .btn-edit{padding:5px 12px;border-radius:6px;border:1px solid #D0CCC4;background:#fff;font-size:12px;cursor:pointer;color:#3D3A35;font-family:inherit}
+  .btn:hover{background:#F7F5F0}
+  .btn-primary:hover{background:#333}
+  main{max-width:720px;margin:0 auto;padding:2rem 1.5rem}
+  .card{background:#fff;border:1px solid #E8E5DF;border-radius:10px;padding:1.5rem;margin-bottom:1rem}
+  .post-title{font-size:20px;font-weight:700;color:#1A1714;margin-bottom:8px;cursor:pointer;line-height:1.3}
+  .post-meta{font-size:12px;color:#9C9891;font-family:sans-serif;margin-bottom:12px}
+  .post-excerpt{font-size:15px;color:#3D3A35;line-height:1.7;margin-bottom:12px}
+  .tag{display:inline-block;background:#F0EDE8;color:#6B6560;font-size:11px;padding:3px 8px;border-radius:4px;font-family:sans-serif}
+  .input{width:100%;padding:9px 12px;border-radius:7px;border:1px solid #D0CCC4;font-size:14px;font-family:inherit;background:#fff;outline:none;color:#1A1714}
+  .input:focus{border-color:#888}
+  textarea.input{resize:vertical;min-height:180px}
+  .label{display:block;font-size:12px;font-family:sans-serif;color:#6B6560;margin-bottom:5px;font-weight:600;letter-spacing:0.3px}
+  .form-group{margin-bottom:1.1rem}
+  .error{color:#DC2626;font-size:13px;font-family:sans-serif;margin-bottom:8px}
+  .avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;font-family:sans-serif;flex-shrink:0}
+  .comment-body{flex:1;background:#F7F5F0;border-radius:8px;padding:10px 12px}
+  .empty-state{text-align:center;padding:3rem 1rem;color:#9C9891;font-family:sans-serif}
+  hr{border:none;border-top:1px solid #E8E5DF;margin:1.5rem 0}
+  a{color:#1A1714}
+  .page{display:none}
+  .page.active{display:block}
+  .post-content p{font-size:16px;color:#3D3A35;line-height:1.8;margin-bottom:1.2rem}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo" onclick="showPage('home')">✦ Inkwell</span>
+  <div class="nav-right" id="nav-right"></div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <main>
+    <div style="margin-bottom:2rem">
+      <h1 style="font-size:28px;font-weight:700;margin-bottom:6px">Latest Stories</h1>
+      <p style="color:#9C9891;font-family:sans-serif;font-size:14px" id="post-count"></p>
+    </div>
+    <div id="posts-list"></div>
+  </main>
+</div>
+
+<!-- READ POST -->
+<div class="page" id="page-read">
+  <main>
+    <button class="btn" style="margin-bottom:1.5rem" onclick="showPage('home')">← Back</button>
+    <div id="read-post-content"></div>
+  </main>
+</div>
+
+<!-- NEW / EDIT POST -->
+<div class="page" id="page-post-form">
+  <main style="max-width:640px">
+    <button class="btn" style="margin-bottom:1.5rem" onclick="showPage('home')">← Back</button>
+    <h1 style="font-size:22px;font-weight:700;margin-bottom:1.5rem" id="post-form-title">New post</h1>
+    <div id="post-form-error" class="error" style="display:none"></div>
+    <div class="form-group">
+      <label class="label">TITLE</label>
+      <input class="input" type="text" id="post-title-input" placeholder="Give your post a title…"/>
+    </div>
+    <div class="form-group">
+      <label class="label">CONTENT</label>
+      <textarea class="input" id="post-content-input" placeholder="Write your story…"></textarea>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn-primary" onclick="submitPost()" id="post-submit-btn">Publish post</button>
+      <button class="btn" onclick="showPage('home')">Cancel</button>
+    </div>
+  </main>
+</div>
+
+<!-- LOGIN -->
+<div class="page" id="page-login">
+  <main style="max-width:400px">
+    <div class="card" style="padding:2rem">
+      <h1 style="font-size:22px;font-weight:700;margin-bottom:1.5rem">Welcome back</h1>
+      <div id="login-error" class="error" style="display:none"></div>
+      <div class="form-group">
+        <label class="label">USERNAME</label>
+        <input class="input" type="text" id="login-username" placeholder="yourname"/>
+      </div>
+      <div class="form-group">
+        <label class="label">PASSWORD</label>
+        <input class="input" type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:10px;font-size:14px;margin-top:4px" onclick="doLogin()">Sign in</button>
+      <p style="text-align:center;font-family:sans-serif;font-size:13px;color:#6B6560;margin-top:1rem">
+        No account? <span style="color:#1A1714;cursor:pointer;font-weight:600" onclick="showPage('register')">Join Inkwell</span>
+      </p>
+      <p style="text-align:center;font-family:sans-serif;font-size:12px;color:#B0ADA8;margin-top:0.5rem">
+        Demo: <strong>alice</strong> or <strong>bob</strong> / password: <strong>password</strong>
+      </p>
+    </div>
+  </main>
+</div>
+
+<!-- REGISTER -->
+<div class="page" id="page-register">
+  <main style="max-width:400px">
+    <div class="card" style="padding:2rem">
+      <h1 style="font-size:22px;font-weight:700;margin-bottom:1.5rem">Create account</h1>
+      <div id="register-error" class="error" style="display:none"></div>
+      <div class="form-group">
+        <label class="label">FULL NAME</label>
+        <input class="input" type="text" id="reg-name" placeholder="Jane Smith"/>
+      </div>
+      <div class="form-group">
+        <label class="label">USERNAME</label>
+        <input class="input" type="text" id="reg-username" placeholder="yourname"/>
+      </div>
+      <div class="form-group">
+        <label class="label">PASSWORD</label>
+        <input class="input" type="password" id="reg-password" placeholder="••••••••"/>
+      </div>
+      <button class="btn-primary" style="width:100%;padding:10px;font-size:14px;margin-top:4px" onclick="doRegister()">Create account</button>
+      <p style="text-align:center;font-family:sans-serif;font-size:13px;color:#6B6560;margin-top:1rem">
+        Already have one? <span style="color:#1A1714;cursor:pointer;font-weight:600" onclick="showPage('login')">Sign in</span>
+      </p>
+    </div>
+  </main>
+</div>
+
+<script>
+const AVATAR_COLORS = ["#4F46E5","#0891B2","#059669","#D97706","#DC2626","#7C3AED","#DB2777"];
+function avatarColor(str){let h=0;for(let c of str)h=(h*31+c.charCodeAt(0))%AVATAR_COLORS.length;return AVATAR_COLORS[h];}
+function timeAgo(iso){const d=Date.now()-new Date(iso).getTime(),m=Math.floor(d/60000);if(m<1)return"just now";if(m<60)return m+"m ago";const h=Math.floor(m/60);if(h<24)return h+"h ago";return Math.floor(h/24)+"d ago";}
+function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+
+let users = [
+  {id:1,username:"alice",password:"password",name:"Alice Johnson",avatar:"AJ"},
+  {id:2,username:"bob",password:"password",name:"Bob Smith",avatar:"BS"},
+];
+let posts = [
+  {id:1,authorId:1,title:"Getting Started with React Hooks",content:"React Hooks revolutionized the way we write React components. Before hooks, stateful logic could only be used in class components. Now, with useState, useEffect, and custom hooks, functional components are just as powerful.\n\nHooks let you reuse stateful logic without changing your component hierarchy. This makes it easy to share hooks among many components or with the community.\n\nThe most commonly used hooks are useState for local state, useEffect for side effects, useContext for consuming context, and useRef for mutable references that don't trigger re-renders.",createdAt:new Date(Date.now()-86400000*3).toISOString(),comments:[
+    {id:1,authorId:2,content:"Great introduction! useState is definitely the one I use most.",createdAt:new Date(Date.now()-86400000*2).toISOString()},
+    {id:2,authorId:1,content:"Thanks! useEffect trips people up at first but becomes second nature.",createdAt:new Date(Date.now()-86400000).toISOString()},
+  ]},
+  {id:2,authorId:2,title:"Why RESTful APIs Still Matter in 2026",content:"Despite the rise of GraphQL, gRPC, and tRPC, REST remains the dominant API paradigm for good reason. Its simplicity, statelessness, and widespread tooling support make it accessible to virtually every developer.\n\nREST's constraint-based approach forces good architectural decisions. When implemented well, a RESTful API is intuitive, predictable, and easy to document.\n\nThe key is treating resources as nouns, not verbs. GET /posts, POST /posts, PUT /posts/:id — these endpoints communicate intent clearly without documentation.",createdAt:new Date(Date.now()-86400000).toISOString(),comments:[
+    {id:3,authorId:1,content:"GraphQL is great for complex data fetching but REST wins for simplicity.",createdAt:new Date(Date.now()-43200000).toISOString()},
+  ]},
+];
+let currentUser = null;
+let nextPostId = 3;
+let nextCommentId = 4;
+let nextUserId = 3;
+let editingPostId = null;
+let readingPostId = null;
+
+function getUser(id){return users.find(u=>u.id===id);}
+function getPost(id){return posts.find(p=>p.id===id);}
+
+function avatarEl(av, size=32){
+  return `<div class="avatar" style="width:${size}px;height:${size}px;background:${avatarColor(av)}">${escHtml(av)}</div>`;
+}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  renderNav();
+  if(name==='home') renderHome();
+  if(name==='read') renderReadPost();
+  window.scrollTo(0,0);
+}
+
+function renderNav(){
+  const el = document.getElementById('nav-right');
+  if(currentUser){
+    el.innerHTML = `
+      <button class="btn-primary" onclick="openNewPost()">New post</button>
+      <div style="display:flex;align-items:center;gap:8px;font-family:sans-serif;font-size:13px;color:#3D3A35">
+        ${avatarEl(currentUser.avatar,30)}
+        <span>${escHtml(currentUser.name.split(' ')[0])}</span>
+      </div>
+      <button class="btn" onclick="signOut()">Sign out</button>`;
+  } else {
+    el.innerHTML = `
+      <button class="btn" onclick="showPage('login')">Sign in</button>
+      <button class="btn-primary" onclick="showPage('register')">Join</button>`;
+  }
+}
+
+function renderHome(){
+  const el = document.getElementById('posts-list');
+  document.getElementById('post-count').textContent = posts.length + ' post' + (posts.length!==1?'s':'') + ' published';
+  if(posts.length===0){
+    el.innerHTML = `<div class="empty-state"><p style="font-size:16px">No posts yet.</p><p style="font-size:13px;margin-top:6px">Be the first to share your story.</p></div>`;
+    return;
+  }
+  el.innerHTML = posts.map(post=>{
+    const author = getUser(post.authorId);
+    const isOwner = currentUser && currentUser.id===post.authorId;
+    const excerpt = post.content.slice(0,160) + (post.content.length>160?'…':'');
+    return `<div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        ${author?avatarEl(author.avatar):''}
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#1A1714;font-family:sans-serif">${escHtml(author?.name||'')}</div>
+          <div style="font-size:11px;color:#9C9891;font-family:sans-serif">${timeAgo(post.createdAt)}</div>
+        </div>
+        ${isOwner?`<div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn-edit" onclick="openEdit(${post.id})">Edit</button>
+          <button class="btn-danger" onclick="deletePost(${post.id})">Delete</button>
+        </div>`:''}
+      </div>
+      <div class="post-title" onclick="openPost(${post.id})">${escHtml(post.title)}</div>
+      <p class="post-excerpt">${escHtml(excerpt)}</p>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span class="tag">💬 ${post.comments.length} comment${post.comments.length!==1?'s':''}</span>
+        <button class="btn" style="font-size:12px" onclick="openPost(${post.id})">Read more →</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderReadPost(){
+  const post = getPost(readingPostId);
+  if(!post){showPage('home');return;}
+  const author = getUser(post.authorId);
+  const isOwner = currentUser && currentUser.id===post.authorId;
+  const paras = post.content.split('\n\n').map(p=>`<p>${escHtml(p)}</p>`).join('');
+  const comments = post.comments.map(c=>{
+    const ca = getUser(c.authorId);
+    return `<div style="display:flex;gap:10px;margin-bottom:1rem">
+      ${ca?avatarEl(ca.avatar):''}
+      <div class="comment-body">
+        <div style="font-size:12px;font-weight:700;color:#1A1714;font-family:sans-serif;margin-bottom:4px">
+          ${escHtml(ca?.name||'')} <span style="font-weight:400;color:#9C9891">· ${timeAgo(c.createdAt)}</span>
+        </div>
+        <p style="font-size:14px;color:#3D3A35;line-height:1.6;margin:0">${escHtml(c.content)}</p>
+      </div>
+    </div>`;
+  }).join('');
+
+  const commentForm = currentUser
+    ? `<div style="margin-top:1.5rem">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          ${avatarEl(currentUser.avatar)}
+          <div style="flex:1">
+            <textarea class="input" id="comment-input" style="min-height:80px" placeholder="Share your thoughts…"></textarea>
+            <button class="btn-primary" style="margin-top:8px" onclick="addComment()">Post comment</button>
+          </div>
+        </div>
+       </div>`
+    : `<div class="card" style="text-align:center;margin-top:1.5rem;background:#F7F5F0">
+        <p style="font-family:sans-serif;font-size:14px;color:#6B6560;margin-bottom:10px">Sign in to leave a comment</p>
+        <button class="btn-primary" onclick="showPage('login')">Sign in</button>
+       </div>`;
+
+  document.getElementById('read-post-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:1.5rem">
+      ${author?avatarEl(author.avatar):''}
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#1A1714;font-family:sans-serif">${escHtml(author?.name||'')}</div>
+        <div style="font-size:12px;color:#9C9891;font-family:sans-serif">${timeAgo(post.createdAt)}</div>
+      </div>
+      ${isOwner?`<div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn-edit" onclick="openEdit(${post.id})">Edit</button>
+        <button class="btn-danger" onclick="deletePost(${post.id});showPage('home')">Delete</button>
+      </div>`:''}
+    </div>
+    <h1 style="font-size:28px;font-weight:700;line-height:1.25;margin-bottom:1.5rem;letter-spacing:-0.5px">${escHtml(post.title)}</h1>
+    <div class="post-content">${paras}</div>
+    <hr/>
+    <h3 style="font-size:17px;font-weight:700;color:#1A1714;margin-bottom:1.25rem;font-family:sans-serif">
+      ${post.comments.length} Comment${post.comments.length!==1?'s':''}
+    </h3>
+    ${post.comments.length===0?'<p style="color:#9C9891;font-family:sans-serif;font-size:14px;margin-bottom:1.5rem">No comments yet. Be the first!</p>':''}
+    ${comments}
+    ${commentForm}`;
+}
+
+function openPost(id){
+  readingPostId = id;
+  showPage('read');
+}
+
+function openNewPost(){
+  editingPostId = null;
+  document.getElementById('post-form-title').textContent = 'New post';
+  document.getElementById('post-submit-btn').textContent = 'Publish post';
+  document.getElementById('post-title-input').value = '';
+  document.getElementById('post-content-input').value = '';
+  document.getElementById('post-form-error').style.display='none';
+  showPage('post-form');
+}
+
+function openEdit(id){
+  const post = getPost(id);
+  editingPostId = id;
+  document.getElementById('post-form-title').textContent = 'Edit post';
+  document.getElementById('post-submit-btn').textContent = 'Save changes';
+  document.getElementById('post-title-input').value = post.title;
+  document.getElementById('post-content-input').value = post.content;
+  document.getElementById('post-form-error').style.display='none';
+  showPage('post-form');
+}
+
+function submitPost(){
+  const title = document.getElementById('post-title-input').value.trim();
+  const content = document.getElementById('post-content-input').value.trim();
+  const err = document.getElementById('post-form-error');
+  if(!title||!content){err.textContent='Title and content are required.';err.style.display='block';return;}
+  if(editingPostId){
+    posts = posts.map(p=>p.id===editingPostId?{...p,title,content}:p);
+  } else {
+    posts.unshift({id:nextPostId++,authorId:currentUser.id,title,content,createdAt:new Date().toISOString(),comments:[]});
+  }
+  showPage('home');
+}
+
+function deletePost(id){
+  if(!confirm('Delete this post?')) return;
+  posts = posts.filter(p=>p.id!==id);
+  renderHome();
+}
+
+function addComment(){
+  const inp = document.getElementById('comment-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  const c = {id:nextCommentId++,authorId:currentUser.id,content:text,createdAt:new Date().toISOString()};
+  posts = posts.map(p=>p.id===readingPostId?{...p,comments:[...p.comments,c]}:p);
+  inp.value='';
+  renderReadPost();
+}
+
+function doLogin(){
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  const err = document.getElementById('login-error');
+  const u = users.find(u=>u.username===username&&u.password===password);
+  if(!u){err.textContent='Invalid username or password';err.style.display='block';return;}
+  currentUser=u;
+  err.style.display='none';
+  document.getElementById('login-username').value='';
+  document.getElementById('login-password').value='';
+  showPage('home');
+}
+
+function doRegister(){
+  const name = document.getElementById('reg-name').value.trim();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const err = document.getElementById('register-error');
+  if(!name||!username||!password){err.textContent='All fields are required';err.style.display='block';return;}
+  if(users.find(u=>u.username===username)){err.textContent='Username already taken';err.style.display='block';return;}
+  const initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const newUser = {id:nextUserId++,username,password,name,avatar:initials};
+  users.push(newUser);
+  currentUser=newUser;
+  err.style.display='none';
+  showPage('home');
+}
+
+function signOut(){
+  currentUser=null;
+  showPage('home');
+}
+
+// Init
+renderNav();
+renderHome();
+</script>
+</body>
+</html>
